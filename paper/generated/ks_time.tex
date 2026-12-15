@@ -1,0 +1,14 @@
+\begin{table}[t]\centering\small
+\caption{Knapsack: median over test instances of the median running time (ms; 5 repetitions each; failures excluded). Best per row in bold.}\label{tab:ks_time}
+\begin{tabular}{lrrrrrr}\toprule
+ & dp & bb & greedy\_half & greedy\_fill & fptas & ortools\_cpsat \\\midrule
+almost\_strongly & 9.51 & 0.725 & 0.00863 & \textbf{0.0077} & 14.8 & 162 \\
+circle & 8.48 & 0.579 & 0.00798 & \textbf{0.00762} & 23.2 & 161 \\
+inverse\_strongly & 8.29 & 0.16 & 0.00869 & \textbf{0.00822} & 19.4 & 211 \\
+profit\_ceiling & 8.08 & 0.0415 & 0.0084 & \textbf{0.0072} & 11.4 & 85.6 \\
+similar\_weights & 316 & 0.164 & 0.00857 & \textbf{0.00752} & 20.6 & 1.32 \\
+strongly & 8.52 & 1.31 & 0.00918 & \textbf{0.00793} & 13.9 & 155 \\
+subset\_sum & 6.51 & 0.0247 & 0.00598 & \textbf{0.0059} & 15.2 & 98.6 \\
+uncorrelated & 7.04 & 0.0386 & 0.00928 & \textbf{0.00754} & 21.2 & 107 \\
+weakly & 8.1 & 0.0673 & 0.00981 & \textbf{0.00802} & 17.1 & 106 \\
+\bottomrule\end{tabular}\end{table}

@@ -1,0 +1,12 @@
+\begin{table}[t]\centering\small
+\caption{Bin packing: mean percentage of bins above the reference (known optimum for triplets, otherwise $\max(L_1,L_2)$ lower bound). Best per row in bold.}\label{tab:bp_excess}
+\begin{tabular}{lrrrrr}\toprule
+ & nf & ff & bf & ffd & bfd \\\midrule
+real\_bpplib & 30.77 & \textbf{8.04} & \textbf{8.04} & \textbf{8.04} & \textbf{8.04} \\
+triplet & 21.34 & 10.10 & \textbf{10.08} & 12.72 & 12.72 \\
+uniform\_100\_400 & 16.03 & 4.07 & 4.06 & \textbf{1.45} & \textbf{1.45} \\
+uniform\_200\_700 & 35.48 & 7.70 & 6.98 & \textbf{1.65} & \textbf{1.65} \\
+uniform\_20\_100 & 2.92 & 0.48 & 0.48 & \textbf{0.15} & \textbf{0.15} \\
+weibull\_k1.5 & 19.33 & 1.60 & 1.32 & \textbf{0.53} & \textbf{0.53} \\
+weibull\_k3.0 & 29.69 & 5.81 & 5.20 & \textbf{0.61} & \textbf{0.61} \\
+\bottomrule\end{tabular}\end{table}

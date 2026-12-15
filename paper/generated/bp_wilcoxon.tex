@@ -1,0 +1,11 @@
+\begin{table}[t]\centering\small
+\caption{Bin packing: paired Wilcoxon signed-rank tests across test instances. $^{*}$: significant at 0.05 after Holm correction.}\label{tab:bp_wilcoxon}
+\begin{tabular}{lllrrrrr}\toprule
+metric & A & B & $n$ & med.\ A & med.\ B & $p$ & $p_{\mathrm{Holm}}$ \\\midrule
+bins & ffd & bfd & 268 & 189 & 189 & 1 & 1 \\
+bins & ff & bf & 268 & 189 & 189 & 3.9e-10 & 1.9e-09$^{*}$ \\
+bins & ffd & ff & 268 & 189 & 189 & 1.2e-07 & 4.7e-07$^{*}$ \\
+bins & bfd & bf & 268 & 189 & 189 & 1.6e-07 & 4.9e-07$^{*}$ \\
+time\_ms & ff & ff\_naive & 268 & 0.0304 & 0.0158 & 1.3e-05 & 2.5e-05$^{*}$ \\
+time\_ms & ffd & ff & 268 & 0.0332 & 0.0304 & 7.3e-42 & 4.4e-41$^{*}$ \\
+\bottomrule\end{tabular}\end{table}

@@ -1,0 +1,4 @@
+build/
+data/generated/
+results/*.csv
+__pycache__/

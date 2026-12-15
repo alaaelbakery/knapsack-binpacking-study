@@ -1,0 +1,12 @@
+\begin{table}[t]\centering\small
+\caption{Bin packing: median running time (ms) including sorting for FFD/BFD.}\label{tab:bp_time}
+\begin{tabular}{lrrrrr}\toprule
+ & bf & bfd & ff & ff\_naive & ffd \\\midrule
+real\_bpplib & 0.0103 & 0.0114 & 0.0134 & \textbf{0.00537} & 0.0148 \\
+triplet & \textbf{0.169} & 0.242 & 0.258 & 0.573 & 0.36 \\
+uniform\_100\_400 & \textbf{0.152} & 0.228 & 0.261 & 0.414 & 0.358 \\
+uniform\_200\_700 & \textbf{0.247} & 0.308 & 0.284 & 0.773 & 0.381 \\
+uniform\_20\_100 & \textbf{0.0804} & 0.164 & 0.259 & 0.113 & 0.349 \\
+weibull\_k1.5 & \textbf{0.16} & 0.227 & 0.26 & 0.349 & 0.361 \\
+weibull\_k3.0 & \textbf{0.212} & 0.267 & 0.258 & 0.635 & 0.361 \\
+\bottomrule\end{tabular}\end{table}

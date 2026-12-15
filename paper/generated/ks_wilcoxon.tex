@@ -1,0 +1,11 @@
+\begin{table}[t]\centering\small
+\caption{Paired Wilcoxon signed-rank tests over test instances (A vs.\ B). $^{*}$: significant at 0.05 after Holm correction.}\label{tab:ks_wilcoxon}
+\begin{tabular}{lllrrrrr}\toprule
+metric & A & B & $n$ & med.\ A & med.\ B & $p$ & $p_{\mathrm{Holm}}$ \\\midrule
+time\_ms & bb & dp & 345 & 0.0583 & 2.96 & 1.3e-18 & 3.8e-18$^{*}$ \\
+time\_ms & bb & bb\_noinit & 368 & 0.0777 & 0.0663 & 1.5e-15 & 3e-15$^{*}$ \\
+time\_ms & bb & bb\_trivialbound & 19 & 0.00289 & 828 & 3.8e-06 & 3.8e-06$^{*}$ \\
+time\_ms & dp & dp\_fullrange & 483 & 13.8 & 16.6 & 3.4e-80 & 2e-79$^{*}$ \\
+ratio & greedy\_fill & greedy\_half & 543 & 1 & 0.999 & 1.2e-49 & 5e-49$^{*}$ \\
+ratio & fptas & greedy\_fill & 486 & 1 & 1 & 6.1e-59 & 3e-58$^{*}$ \\
+\bottomrule\end{tabular}\end{table}

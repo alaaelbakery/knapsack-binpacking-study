@@ -1,0 +1,14 @@
+\begin{table}[t]\centering\small
+\caption{Ablation: median slowdown (ablated / full) per instance family; values $>1$ mean the removed component helps.}\label{tab:ks_ablation}
+\begin{tabular}{lrrr}\toprule
+ & dp\_fullrange/dp & bb\_noinit/bb & bb\_trivialbound/bb \\\midrule
+almost\_strongly & 1.23 & 0.99 & -- \\
+circle & 1.26 & 0.99 & -- \\
+inverse\_strongly & 1.27 & 0.95 & 12612.45 \\
+profit\_ceiling & 1.18 & 0.80 & -- \\
+similar\_weights & 1.34 & 0.98 & 71843.20 \\
+strongly & 1.20 & 1.00 & -- \\
+subset\_sum & 1.40 & 0.82 & -- \\
+uncorrelated & 1.30 & 0.67 & 157541.32 \\
+weakly & 1.29 & 0.76 & 542601.11 \\
+\bottomrule\end{tabular}\end{table}

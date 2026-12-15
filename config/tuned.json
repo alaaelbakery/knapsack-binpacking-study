@@ -1,0 +1,4 @@
+{
+  "eps": 0.2,
+  "rule": "largest eps with mean train ratio >= 0.9999"
+}

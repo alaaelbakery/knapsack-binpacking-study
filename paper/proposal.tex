@@ -1,0 +1,42 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}\usepackage{booktabs,enumitem,hyperref}\setlist{nosep}
+\title{Proposal -- Project 13: Knapsack and Bin Packing}
+\author{Team: Member A, B, C, D, E \hfill Algorithms Course}\date{}
+\begin{document}\maketitle\vspace{-1.2cm}
+\section*{Research question}
+\emph{On which instance families do dynamic programming, branch and bound, and greedy/approximation algorithms hit their practical limits for 0/1 knapsack, and how close do the classic bin-packing heuristics get to lower bounds and to their worst-case guarantees?}
+
+\section*{Hypotheses (to be tested, not assumed)}
+\begin{enumerate}
+\item[H1] Branch and bound (Horowitz--Sahni with Dantzig bound) is much faster than DP on uncorrelated and weakly correlated instances but degrades sharply on strongly correlated, inverse strongly correlated and subset-sum instances, where DP's $\Theta(nC)$ cost is instance-independent \cite{pisinger2005}.
+\item[H2] Greedy-with-fill is within about 1\% of optimum on large uncorrelated instances, while the 1/2 guarantee of plain greedy is far from tight in practice.
+\item[H3] The FPTAS \cite{ibarra1975} is dominated in practice: for the capacities tested, exact DP or B\&B is faster at equal quality.
+\item[H4] FFD and BFD reach the $L_2$ lower bound \cite{martello1990} on most random instances, far below the $11/9$ worst-case bound \cite{johnson1974}; FF and BF differ negligibly; triplet instances are the hardest family for all heuristics.
+\item[H5] Segment-tree First Fit overtakes the naive scan only beyond roughly $10^3$ items; measured slopes on log--log plots match $n\log n$ vs.\ $n\cdot\mathrm{bins}$.
+\end{enumerate}
+
+\section*{Algorithms to compare}
+Knapsack: DP over capacity; Horowitz--Sahni B\&B \cite{horowitz1974}; greedy ($1/2$-approx.) and greedy-fill; FPTAS. Bin packing: NF, FF, BF, FFD, BFD, lower bounds $L_1$, $L_2$.
+Ablations: B\&B without greedy initialisation / with trivial bound; DP without tight range; FF segment tree vs.\ naive scan.
+
+\section*{Benchmark instances}
+Knapsack: Pisinger's families (uncorrelated, weakly/strongly/inverse strongly/almost strongly correlated, subset sum, similar weights, profit ceiling, circle) \cite{pisinger2005}, $n\in[50,5000]$, three capacity ratios, five seeds each, plus public test sets where available. Bin packing: BPPLIB \cite{delorme2018} and OR-Library (Falkenauer) \cite{falkenauer1996} instances; generated uniform, Weibull and triplet instances (triplets have known optimum). Split by seed: seeds 1--2 train (tuning only), 3--5 held out.
+
+\section*{Baselines and measures}
+Own textbook implementations in C++17 (\texttt{-O3}); OR-Tools CP-SAT \cite{ortools} as library baseline; optionally Pisinger's \textsc{minknap} \cite{pisinger1997} if the code is available.
+Measures: median time of 5 runs after warm-up (with IQR), solution quality (ratio to optimum/lower bound), operation counts. Statistics: paired Wilcoxon signed-rank with Holm correction \cite{wilcoxon1945,holm1979}; performance profiles \cite{dolan2002}. Methodology follows \cite{mcgeoch2012}.
+
+\section*{Related work (papers used)}
+Pisinger~\cite{pisinger2005} (hard knapsack families); Pisinger~\cite{pisinger1997} and Martello et al.~\cite{martello1999} (state-of-the-art exact knapsack); Horowitz--Sahni~\cite{horowitz1974}; Ibarra--Kim~\cite{ibarra1975}; Johnson et al.~\cite{johnson1974}; Coffman et al.~\cite{coffman2013}; Scholl et al.~\cite{scholl1997}; Delorme et al.~\cite{delorme2016,delorme2018}.
+
+\section*{Work split}
+\begin{tabular}{@{}lp{13cm}@{}}\toprule
+A & Exact knapsack: DP, B\&B, their ablations and tests\\
+B & Approximate knapsack: greedy variants, FPTAS, tuning protocol (train split)\\
+C & Bin packing: NF/FF/BF/FFD/BFD, $L_1$/$L_2$, tests against exact optimum\\
+D & Instance pipeline: generators, public data download/conversion, manifest and splits, OR-Tools baseline\\
+E & Benchmark harness, statistics and plots, reproducibility (Makefile, README), LaTeX integration\\\bottomrule\end{tabular}
+
+\smallskip\noindent All members write the sections about their part, review the others', and present.
+\bibliographystyle{plain}\bibliography{refs}
+\end{document}

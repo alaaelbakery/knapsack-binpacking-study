@@ -1,0 +1,31 @@
+family,algo,slope,points,theory
+triplet,ff,1.1337358316672808,6,n log n
+triplet,ff_naive,1.9102544441480416,6,n*bins
+triplet,bf,1.1456101769658424,6,n log n
+triplet,ffd,1.1549680310771109,6,n log n
+triplet,bfd,1.161841985887435,6,n log n
+uniform_100_400,ff,1.1277531505838354,6,n log n
+uniform_100_400,ff_naive,1.8831832478267494,6,n*bins
+uniform_100_400,bf,1.1096945845214659,6,n log n
+uniform_100_400,ffd,1.156636737168148,6,n log n
+uniform_100_400,bfd,1.1506814329762853,6,n log n
+uniform_200_700,ff,1.1423341148841932,6,n log n
+uniform_200_700,ff_naive,1.9210150205804344,6,n*bins
+uniform_200_700,bf,1.119570763862901,6,n log n
+uniform_200_700,ffd,1.1647804460373345,6,n log n
+uniform_200_700,bfd,1.1109385790396475,6,n log n
+uniform_20_100,ff,1.1371663591656163,6,n log n
+uniform_20_100,ff_naive,1.7559366389857394,6,n*bins
+uniform_20_100,bf,1.0962624282742215,6,n log n
+uniform_20_100,ffd,1.1510931394272053,6,n log n
+uniform_20_100,bfd,1.1773818786748098,6,n log n
+weibull_k1.5,ff,1.1349237961649605,6,n log n
+weibull_k1.5,ff_naive,1.8771874764133691,6,n*bins
+weibull_k1.5,bf,1.1021531351605551,6,n log n
+weibull_k1.5,ffd,1.1650462800610644,6,n log n
+weibull_k1.5,bfd,1.1632383618876885,6,n log n
+weibull_k3.0,ff,1.1420560954178078,6,n log n
+weibull_k3.0,ff_naive,1.908572228374694,6,n*bins
+weibull_k3.0,bf,1.1189307840856553,6,n log n
+weibull_k3.0,ffd,1.1714115567593208,6,n log n
+weibull_k3.0,bfd,1.1187360601971201,6,n log n

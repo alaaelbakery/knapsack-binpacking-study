@@ -1,0 +1,37 @@
+family,algo,slope,points,theory
+almost_strongly,dp,1.8729964983245126,6,n^2 (C~n)
+almost_strongly,bb,-0.42526920897212306,4,exp. worst case
+almost_strongly,greedy_fill,1.2423868712565096,7,n log n
+almost_strongly,fptas,2.2126822323896134,6,n^3/eps
+circle,dp,1.9960104258419569,6,n^2 (C~n)
+circle,bb,1.3774282523241057,4,exp. worst case
+circle,greedy_fill,1.247590611706375,7,n log n
+circle,fptas,2.3014094507242677,6,n^3/eps
+inverse_strongly,dp,1.8910034657659576,6,n^2 (C~n)
+inverse_strongly,bb,1.6406342910386496,5,exp. worst case
+inverse_strongly,greedy_fill,1.2505336177263073,7,n log n
+inverse_strongly,fptas,2.2215784778179217,6,n^3/eps
+profit_ceiling,dp,1.7126691245385919,6,n^2 (C~n)
+profit_ceiling,bb,0.3413002424843504,7,exp. worst case
+profit_ceiling,greedy_fill,1.1839777172459411,7,n log n
+profit_ceiling,fptas,2.173250899857189,6,n^3/eps
+similar_weights,dp,2.269133290435037,3,n^2 (C~n)
+similar_weights,bb,4.554278458124936,3,exp. worst case
+similar_weights,greedy_fill,1.2409289693035799,7,n log n
+similar_weights,fptas,2.1676826289080346,6,n^3/eps
+strongly,dp,1.8230952269638554,6,n^2 (C~n)
+strongly,bb,-3.274880396582545,3,exp. worst case
+strongly,greedy_fill,1.208124780370615,7,n log n
+strongly,fptas,2.19741682111796,6,n^3/eps
+subset_sum,dp,1.9511463563783604,6,n^2 (C~n)
+subset_sum,bb,0.8381713536043552,7,exp. worst case
+subset_sum,greedy_fill,1.0404047405569243,7,n log n
+subset_sum,fptas,2.1023127125124947,6,n^3/eps
+uncorrelated,dp,2.006478943842408,6,n^2 (C~n)
+uncorrelated,bb,1.293514813182724,7,exp. worst case
+uncorrelated,greedy_fill,1.2636072431304304,7,n log n
+uncorrelated,fptas,2.1368713213191977,6,n^3/eps
+weakly,dp,1.9788871720287882,6,n^2 (C~n)
+weakly,bb,1.3590634573558396,7,exp. worst case
+weakly,greedy_fill,1.2821372811361356,7,n log n
+weakly,fptas,2.194728304488656,6,n^3/eps
