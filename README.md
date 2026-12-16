@@ -1,49 +1,117 @@
-# Project 13 -- Knapsack and Bin Packing (experimental algorithmics)
+# Knapsack and Bin Packing: An Experimental Study
 
-One command reproduces every table and plot of the paper:
+**Project 13 — Faculty of Artificial Intelligence, Kafrelsheikh University**
+
+## Overview
+
+This project experimentally studies two classical optimization problems:
+
+- **0/1 Knapsack:** selecting items to maximize total profit without exceeding a capacity.
+- **One-dimensional Bin Packing:** assigning items to the fewest fixed-capacity bins.
+
+The study compares exact, approximation, and heuristic algorithms and investigates how their performance changes across different instance families.
+
+## Main Findings
+
+- 567 held-out synthetic Knapsack instances from nine Pisinger-style families.
+- 268 Bin Packing instances: 108 held-out synthetic instances and 160 Falkenauer benchmark instances.
+- On the 345 held-out Knapsack instances where both DP and B&B completed, the geometric mean of the per-instance DP-to-B&B runtime ratio was approximately 35.2. This result is family-dependent and does not mean B&B is always faster.
+- DP and B&B agreed with OR-Tools CP-SAT on all comparable proven-optimal cases: 451 DP comparisons and 353 B&B comparisons.
+- On the Bin Packing triplet family, FFD and BFD used an average of 12.72% more bins than the known optimum.
+- The segment-tree First Fit implementation scaled substantially better than the naive scan on large instances.
+
+These are experimental findings for the evaluated collection, not universal guarantees.
+
+## Algorithms
+
+### Knapsack
+- Dynamic Programming (DP)
+- Branch and Bound (B&B)
+- Greedy 1/2-approximation
+- Greedy-fill heuristic
+- Fully Polynomial-Time Approximation Scheme (FPTAS)
+
+### Bin Packing
+- Next Fit (NF)
+- First Fit (FF), including naive and segment-tree implementations
+- Best Fit (BF)
+- First Fit Decreasing (FFD)
+- Best Fit Decreasing (BFD)
+- Lower bounds L1 and L2
+
+## Repository Structure
+
+| Path | Description |
+|---|---|
+| `src/` | C++ algorithm implementations |
+| `tests/` | Correctness and approximation tests |
+| `scripts/` | Instance generation, tuning, experiments, and analysis |
+| `results/` | Recorded measurements and environment metadata |
+| `paper/main.tex` | Full LaTeX manuscript |
+| `paper/refs.bib` | Bibliography |
+| `paper/generated/` | Generated research tables |
+| `paper/figures/` | Generated PDF figures |
+| `Makefile` | Build and experiment commands |
+
+## Requirements
+
+- C++17 compiler
+- Python 3.10+
+- Python packages: `numpy`, `pandas`, `scipy`, `matplotlib`
+- OR-Tools is optional for the independent CP-SAT baseline.
+
+## Build and Test
 
 ```bash
-make reproduce        # build -> tests -> instances -> tune (train split) -> run (test split) -> analyze
+make
+make test
 ```
 
-Requirements: g++ >= 9 (C++17), Python 3.10+ with `numpy pandas scipy matplotlib`; optional `pip install ortools==<pin a version>`.
-Everything is seeded; instance generation is deterministic.
+The tests validate exact Knapsack methods against exhaustive enumeration and check Bin Packing feasibility, lower bounds, and heuristic properties.
 
-## Layout
-| Path | Content |
-|---|---|
-| `src/knapsack.hpp` | DP (capacity), Horowitz-Sahni B&B, greedy (1/2-approx) and greedy-fill, FPTAS |
-| `src/binpack.hpp` | NF, FF (naive and segment tree), BF, FFD, BFD, lower bounds L1 and Martello-Toth L2 |
-| `src/gen.cpp` | Pisinger knapsack generators (types 1-7, 10, 11); bin packing uniform / Weibull / triplet |
-| `src/bench.cpp` | timing driver (warm-up, repetitions, timeouts, CSV rows) |
-| `tests/` | correctness tests: brute force, exact bin packing optimum (bitmask DP), approximation guarantees |
-| `scripts/` | `make_instances.py`, `tune.py`, `run_experiments.py`, `analyze.py`, `ortools_baseline.py`, data converters |
-| `paper/` | `proposal.tex`, `main.tex` (LIPIcs skeleton), `refs.bib`; `generated/` and `figures/` are produced by `make analyze` |
+## Existing Experiment Results
 
-## Step by step
-1. `make` then `make test` -- all tests must pass before any timing.
-2. `make instances` -- writes `data/generated/*` and `data/manifest.csv` (seeds 1-2 = train, 3-5 = test).
-3. Real instances: put public sets in `data/real/bp/` (BPPLIB / OR-Library; see `scripts/convert_orlib_binpack.py`) and `data/real/ks/` (see `scripts/convert_pisinger.py`), then rerun `make instances`. Cite each set and check that the file layout matches the converter.
-4. `make tune` -- tunes FPTAS epsilon on the train split only (rule in `scripts/tune.py`; change it to your own protocol and describe it in the paper).
-5. `python3 scripts/ortools_baseline.py` -- library baseline (needs `ortools`); optional but needed for the "state-of-the-art library" requirement. `analyze.py` picks it up automatically and cross-checks your exact solvers against it.
-6. `make run` then `make analyze` -- raw CSVs in `results/`, tables in `paper/generated/`, figures in `paper/figures/`, machine description in `results/environment.json`.
+The repository contains recorded experiment outputs, generated tables, and figures. The full experiment pipeline is available through:
 
-Run on a quiet machine, same machine for all algorithms, note CPU governor. For cache misses and branch mispredictions use `perf stat -e cache-misses,branch-misses build/bench ks FILE 5 10 0.1 dp bb`.
+```bash
+make reproduce
+```
 
-## Checklist against the course requirements
-1. Research question: in `paper/proposal.tex`; copy to the paper introduction and answer it in the conclusion.
-2. Baselines: own textbook versions + OR-Tools CP-SAT. Consider adding Pisinger's minknap/combo for knapsack (author's public code) because CP-SAT is not a specialised knapsack solver.
-3. Real instances: BPPLIB, OR-Library, public knapsack sets (you must download them); Pisinger-type generators are the standard synthetic benchmark.
-4. Methodology: warm-up (one untimed run; runs >= 1 s count as measurements), 5 repetitions, median + IQR, compiled C++ -O3, parsing outside the timed region, two+ measures (time, quality, operation counts).
-5. Correctness: `make test` + OR-Tools cross-check in `analyze.py` (`results/crosscheck_ks.csv`).
-6. Tuning on train only: `scripts/tune.py`.
-7. Significance: Wilcoxon + Holm in `paper/generated/*_wilcoxon.tex`.
-8. Scaling: log-log plots and fitted slopes vs. theory (`slopes_*.tex`).
-9. Ablation: `*_ablation` tables (B&B init/bound, DP range, FF tree vs naive).
-10. Instance analysis: per-family tables; you must write the explanation of at least three concrete cases.
-11. Reproducibility: seeds fixed, `make reproduce`; pin compiler and library versions in the paper.
+This command rebuilds, tests, generates instances, tunes parameters, runs experiments, and regenerates the analysis outputs. It can take substantial time and rewrites generated files. Do not run it merely to inspect the existing results.
 
-## Academic integrity
-The numbers in the paper must come from your own run of `make reproduce`. Nothing in this repository contains results. Add the AI-usage statement to the paper; every member must be able to explain all code.
-## Updated manuscript
-The current manuscript is in `paper/main.tex`, with bibliography in `paper/refs.bib` and its generated tables/figures in `paper/generated/` and `paper/figures/`. The Overleaf LIPIcs class file (`lipics-v2021.cls`) is a template dependency and is not included in this repository; obtain it from the official LIPIcs template and keep it in the Overleaf project.
+## Reproducibility Notes
+
+- Environment: WSL2, 11th Gen Intel Core i7-11850H @ 2.50 GHz.
+- Python 3.14.4 and g++ 15.2.0.
+- Compiler flags: `-O3 -march=native -std=c++17 -DNDEBUG`.
+- Five repetitions and a five-second per-run limit.
+- FPTAS parameter: epsilon = 0.2.
+- The exact OR-Tools package version was not recorded and remains a reproducibility limitation.
+- The full generated instance manifest and external Falkenauer input files should be retained if complete reproduction is required.
+- Knapsack evaluation uses synthetic instances only.
+
+## Paper
+
+The manuscript source is `paper/main.tex`. It uses the LIPIcs class file `lipics-v2021.cls`, which must be available in the Overleaf project.
+
+## Team
+
+- Alaa Salah Bakr
+- Rana Hany Ali
+- Thuraya Samy
+- Zeinab Talaat Samaha
+- Shahd Atef Hendy
+
+Department of Artificial Intelligence, Faculty of Artificial Intelligence, Kafrelsheikh University, Egypt.
+
+## Limitations
+
+- Knapsack evaluation uses synthetic instances only.
+- Non-triplet Bin Packing excess is measured relative to a lower bound, not necessarily the true optimum.
+- Timing measurements come from one machine and compiler configuration.
+- Completion rates depend on timeout and memory limits.
+- The OR-Tools version was not recorded.
+
+## Academic Integrity and AI Use
+
+Generative AI assisted with manuscript drafting, language editing, and inspection or explanation of project artifacts. The authors are responsible for verifying all results and approving the final submission. No new experimental results are attributed to generative AI.
