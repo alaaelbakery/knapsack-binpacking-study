@@ -1,0 +1,199 @@
+% Project 13 manuscript prepared from the supplied experiment outputs.
+\documentclass[a4paper,UKenglish,cleveref,autoref,thm-restate]{lipics-v2021}
+\usepackage{booktabs,graphicx,amsmath}
+\bibliographystyle{plainurl}
+
+\title{Where Do Knapsack and Bin Packing Algorithms Break? An Experimental Study}
+\titlerunning{Where Knapsack and Bin Packing Algorithms Break}
+
+\author{Alaa Salah Bakr}{Department of Artificial Intelligence, Faculty of Artificial Intelligence, Kafrelsheikh University, Kafr El Sheikh, Egypt}{}{}{}
+\author{Rana Hany Ali}{Department of Artificial Intelligence, Faculty of Artificial Intelligence, Kafrelsheikh University, Kafr El Sheikh, Egypt}{}{}{}
+\author{Thuraya Samy}{Department of Artificial Intelligence, Faculty of Artificial Intelligence, Kafrelsheikh University, Kafr El Sheikh, Egypt}{}{}{}
+\author{Zeinab Talaat Samaha}{Department of Artificial Intelligence, Faculty of Artificial Intelligence, Kafrelsheikh University, Kafr El Sheikh, Egypt}{}{}{}
+\author{Shahd Atef Hendy}{Department of Artificial Intelligence, Faculty of Artificial Intelligence, Kafrelsheikh University, Kafr El Sheikh, Egypt}{}{}{}
+
+\authorrunning{A.\,S. Bakr, R.\,H. Ali, T.\,Samy, Z.\,T. Samaha, and S.\,A. Hendy}
+\Copyright{Alaa Salah Bakr, Rana Hany Ali, Thuraya Samy, Zeinab Talaat Samaha, and Shahd Atef Hendy}
+\ccsdesc[500]{Theory of computation~Design and analysis of algorithms}
+\keywords{0/1 knapsack, one-dimensional bin packing, experimental algorithmics, branch and bound, dynamic programming, approximation algorithms}
+
+\hideLIPIcs
+\input{generated/headline}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper studies where practical implementations of exact and approximate algorithms for 0/1 knapsack and one-dimensional bin packing become ineffective. The evaluation uses 567 held-out synthetic knapsack instances from nine Pisinger-style families, and 268 bin-packing instances comprising 108 held-out synthetic instances and 160 Falkenauer benchmark instances. The compared methods include capacity-based dynamic programming (DP), density-ordered branch and bound (B\&B), greedy and FPTAS knapsack methods, and five standard bin-packing heuristics. Experiments use up to five measurements per instance, a five-second per-run limit, and a fixed hardware/software environment. On the 345 held-out knapsack instances where both DP and B\&B completed, the geometric mean of the DP-to-B\&B running-time ratio is 35.2; however, the paired results vary sharply by family, and B\&B is not uniformly faster. DP and B\&B agree with OR-Tools CP-SAT on all comparable proven-optimal cases (451 and 353 comparisons, respectively). For bin packing, decreasing-order heuristics perform well on several random families, but the triplet family exposes a clear quality gap: FFD and BFD use on average 12.72\% more bins than the known optimum. The results show that instance structure, completion rates, and the choice of reference bound matter as much as headline running times.
+\end{abstract}
+
+\section{Introduction}
+
+The 0/1 knapsack problem asks for a subset of items with maximum total profit subject to a capacity constraint. One-dimensional bin packing asks for a partition of items into the minimum number of equal-capacity bins. Both problems are classical NP-hard optimization problems, but they expose different algorithmic trade-offs. Knapsack has pseudo-polynomial exact algorithms whose cost depends on the numeric capacity, while branch and bound depends strongly on the quality of its upper bounds and on the structure of the instance. Bin packing has fast constructive heuristics, but their solution quality depends on item-size distributions and on whether items are processed online or sorted first.
+
+The question studied here is: \emph{On which instance families do dynamic programming, branch and bound, and greedy/approximation algorithms hit their practical limits for 0/1 knapsack, and how close do classic bin-packing heuristics get to lower bounds and to their worst-case guarantees?}
+
+The study makes four contributions:
+\begin{itemize}
+  \item It evaluates DP, density-ordered B\&B, two greedy variants, and an FPTAS over nine structured knapsack families and multiple sizes and capacity ratios.
+  \item It compares Next Fit, First Fit, Best Fit, First Fit Decreasing, and Best Fit Decreasing on synthetic distributions and Falkenauer benchmark instances, while also measuring two lower bounds.
+  \item It reports held-out performance, per-instance paired statistical tests with Holm correction, ablations, scaling slopes, and an OR-Tools CP-SAT cross-check.
+  \item It identifies concrete cases in which the expected algorithmic advantage changes with the instance family or with the implementation details.
+\end{itemize}
+
+The purpose is not to claim that one algorithm is universally best. Instead, the experiments characterize the conditions under which a method is fast, accurate, or unable to finish within the imposed resource limit.
+
+\section{Related Work}
+
+For 0/1 knapsack, classical exact approaches include dynamic programming and branch-and-bound methods. Horowitz and Sahni study partition-based approaches to knapsack \cite{horowitz1974}; later work develops strong bounds and efficient exact algorithms \cite{pisinger1997,martello1999}. Pisinger specifically studies the construction of hard knapsack instances and motivates the use of structurally different instance families rather than relying on a single random distribution \cite{pisinger2005}. Standard algorithmic treatments are provided by Martello and Toth \cite{martello1990} and by Kellerer, Pferschy, and Pisinger \cite{kellerer2004}. Approximation schemes provide a different trade-off between solution quality and running time; this work includes an Ibarra--Kim-style scaled-profit dynamic program \cite{ibarra1975}.
+
+For one-dimensional bin packing, worst-case analysis explains why simple heuristics can use more bins than an optimum. Johnson et al. establish classical performance bounds for simple packing algorithms \cite{johnson1974}, while Coffman et al. survey approximation algorithms and their classifications \cite{coffman2013}. Exact approaches and benchmark-oriented methods are discussed by Scholl et al. \cite{scholl1997} and by Delorme, Iori, and Martello \cite{delorme2016}. BPPLIB provides a benchmark library for bin packing and cutting-stock research \cite{delorme2018}; Falkenauer's work is a source of widely used grouping benchmark instances \cite{falkenauer1996}.
+
+The experimental design follows established guidance on experimental algorithmics \cite{mcgeoch2012}. Running-time comparisons are complemented by performance profiles \cite{dolan2002}, paired Wilcoxon signed-rank tests \cite{wilcoxon1945}, and Holm correction for multiple comparisons \cite{holm1979}. The present study differs from purely theoretical comparisons by reporting both completion rates and quality relative to explicitly identified references, and by separating results by instance family.
+
+\section{Algorithms and Implementation}
+
+\subsection{Knapsack algorithms}
+
+An instance consists of profits $p_i$, weights $w_i$, and capacity $C$. Items with $w_i>C$ are discarded by the density-sorting helper because they cannot appear in a feasible solution.
+
+\paragraph{Capacity-based dynamic programming.}
+The DP stores, for each capacity up to $C$, the best profit achievable without exceeding that capacity. It uses a one-dimensional array updated in descending capacity order, giving $O(nC)$ time and $O(C)$ memory in the standard bound. The implementation also has a tight-range option: after processing a prefix of items, it only scans capacities up to the smaller of $C$ and the sum of weights seen so far. The ablation compares this option with scanning the full capacity range.
+
+\paragraph{Density-ordered branch and bound.}
+The B\&B implementation sorts items by non-increasing profit-to-weight ratio, builds prefix sums of weights and profits, and uses a fractional (Dantzig) upper bound. A depth-first search prunes a node when its upper bound cannot exceed the incumbent. The default incumbent is initialized by the greedy-fill heuristic. Two ablations remove this initialization or replace the fractional bound with a trivial bound on all remaining profit. The worst-case search remains exponential, even though the fractional bound can be strong on many instances.
+
+\paragraph{Greedy methods.}
+The \texttt{greedy\_half} method takes the density-ordered feasible prefix and returns the better of that prefix and the best single item; this is the classical $1/2$-approximation construction. The \texttt{greedy\_fill} method continues scanning after an item does not fit and adds later items that do fit. Greedy-fill is a feasible heuristic, but the implementation does not claim the same $1/2$ guarantee for it.
+
+\paragraph{FPTAS.}
+The FPTAS scales profits and solves a dynamic program over scaled profit values, retaining the real profit of the selected set. Its approximation parameter is selected on training instances only. The final configured value is $\varepsilon=0.2$. The tuning rule chooses the largest tested $\varepsilon$ whose mean training quality ratio is at least $0.9999$. On the training set of 162 instances, $\varepsilon=0.2$ attained mean ratio $0.9999048517$; the next larger tested value, $0.3$, attained $0.9998411807$ and did not meet the threshold.
+
+\subsection{Bin-packing algorithms}
+
+Each bin has capacity $C$. Next Fit (NF) considers only the current bin. First Fit (FF) scans bins in opening order and places an item in the first bin with enough residual capacity. The implementation includes both a naive scan and a segment-tree implementation that stores maximum residual capacity, allowing the first feasible bin to be found in logarithmic search time. Best Fit (BF) chooses the feasible bin with the smallest residual capacity, using an ordered multiset. First Fit Decreasing (FFD) and Best Fit Decreasing (BFD) sort items in non-increasing size order before applying FF or BF.
+
+The lower bound $L_1=\lceil \sum_i w_i/C\rceil$ follows from total volume. The implementation also computes the Martello--Toth $L_2$ lower bound \cite{martello1990}. For triplet instances, each generated group of three items sums to one bin capacity and each item is larger than one quarter of the capacity; the construction therefore has a known optimum equal to the number of generated triplets.
+
+\section{Experimental Setup}
+
+\subsection{Instances and train/test separation}
+
+Knapsack instances are generated using nine Pisinger-style families: uncorrelated, weakly correlated, strongly correlated, inverse strongly correlated, almost strongly correlated, subset sum, similar weights, profit ceiling, and circle. The tested item counts are $50,100,200,500,1000,2000,$ and $5000$. Each size is tested at three capacity settings, $h\in\{2,5,8\}$, where the generator sets $C=\max(w_{\max},\lfloor h\sum_i w_i/11\rfloor)$. Five fixed seeds are used per configuration. Seeds 1--2 form the training split; seeds 3--5 form the held-out test split. This yields 567 held-out synthetic knapsack instances.
+
+Bin-packing instances use capacity $C=1000$ and six synthetic families: three uniform ranges ($[20,100]$, $[100,400]$, and $[200,700]$), two Weibull distributions (shape/scale $3.0/450$ and $1.5/250$), and triplets with known optimum. Sizes range from 100 to 100,000 items, with five fixed seeds and the same seed-based split. The held-out synthetic set contains 108 instances. It is complemented by 160 Falkenauer benchmark files in \texttt{data/real/bp/}. No real-world knapsack dataset is present in the supplied archive, so the knapsack evaluation is synthetic.
+
+\subsection{Execution environment and measurement protocol}
+
+The recorded environment is Linux 6.18.58.1 under WSL2 on x86\_64, an 11th Gen Intel Core i7-11850H CPU at 2.50 GHz, Python 3.14.4, and g++ 15.2.0. The C++ benchmark binaries use \texttt{-O3 -march=native -std=c++17 -DNDEBUG}. The recorded experiment configuration uses five repetitions, a five-second timeout per run, and $\varepsilon=0.2$ for the FPTAS. Input parsing occurs outside the timed region. Each algorithm receives an untimed warm-up; when that first run takes at least one second, it is retained as a measurement rather than discarded. Reported times are medians, with first and third quartiles retained in the summary files. FFD/BFD timing includes the sorting step.
+
+For OR-Tools CP-SAT, the knapsack model uses one Boolean variable per item and a single capacity constraint. The bin-packing assignment model assigns every item to one of a bounded set of bins and minimizes the number of used bins. It uses one solver worker, a fixed random seed, and the same five-second limit. The reported CP-SAT time is the solver's internal wall time; Python model-construction overhead is excluded. The bin-packing assignment model is skipped for instances with more than 2,000 items. The exact OR-Tools package version is not recorded in the supplied environment file; this is a reproducibility limitation that must be resolved from the original run environment before final submission.
+
+\subsection{Correctness and analysis}
+
+The repository's knapsack tests compare exact methods with exhaustive enumeration on 3,000 small random instances (up to 16 items), check approximation feasibility and the stated guarantees, and compare DP with B\&B on 200 additional medium-sized instances. Bin-packing tests validate assignments, compare against an exact bitmask dynamic program on 3,000 small instances (up to 12 items), check lower-bound validity, and test the FFD bound. The project reports that these correctness tests passed.
+
+The analysis aggregates five-run measurements by instance and algorithm, computes paired Wilcoxon signed-rank tests with Holm correction, fits log--log slopes for scaling, and generates performance profiles. Knapsack solution ratios use the best value among methods marked as proven optimal on the same instance. For bin packing, the reference is the known optimum on triplet instances and $\max(L_1,L_2)$ otherwise. Consequently, non-triplet bin-packing excess is a gap above a lower bound, not necessarily a proven optimality gap. A heuristic that reaches this reference is certified optimal for that instance; a heuristic that does not reach it is not thereby proved suboptimal.
+
+\section{Results}
+
+\subsection{Knapsack}
+
+\paragraph{Running time and completion.}
+Across the 345 held-out instances on which both DP and B\&B completed, the geometric mean of the per-instance ratio $t_{\mathrm{DP}}/t_{\mathrm{BB}}$ is \hlKsBbOverDpGeomeanSpeedup. This aggregate must be interpreted with care: the paired median speedup is 122.3, but the family-level median paired ratio ranges from 0.316 on strongly correlated instances to 1.079 on circle instances and 1,890.3 on similar-weight instances. Thus, the aggregate is highly heterogeneous and is strongly influenced by families on which B\&B is exceptionally effective.
+
+The family-level completion table shows the complementary limitation: DP solves 85--91\% of instances in most families, but only 42.9\% of similar-weight instances. B\&B solves 39.7--63.5\% in most families, while completing all subset-sum, uncorrelated, and weakly correlated test instances. Greedy methods complete every instance. The FPTAS completes 85.7\% in each family under the recorded time/memory guards. The family-level median times in Table~\ref{tab:ks_time} are computed over each algorithm's own successful instances, whereas paired tests use only the intersection of instances solved by both algorithms. This distinction explains why separate family medians need not imply the same ordering as the paired ratios.
+
+\input{generated/ks_time}
+\input{generated/ks_solved}
+\input{generated/ks_quality}
+\input{generated/ks_wilcoxon}
+\input{generated/ks_ablation}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/ks_scaling.pdf}
+\caption{Knapsack median running time versus item count for the $h=5$ capacity setting. The fitted slopes are descriptive finite-range estimates, not asymptotic proofs.}
+\label{fig:ks_scaling}
+\end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=.82\linewidth]{figures/ks_profile.pdf}
+\caption{Performance profile for the exact knapsack solvers on instances with successful measurements.}
+\label{fig:ks_profile}
+\end{figure}
+
+\paragraph{Solution quality.}
+The FPTAS has mean quality ratios between 0.9998 and 1.0000 across the nine families. Greedy-fill is also close to the proven reference on the evaluated instances: its family means range from 0.9915 to 1.0000. The simpler $1/2$-approximation has lower means in several families, including 0.9876 on subset-sum, 0.9886 on profit-ceiling, and 0.9891 on inverse-strongly-correlated and weakly-correlated instances. These observed ratios are empirical averages, not stronger worst-case guarantees.
+
+\paragraph{Statistical tests and ablations.}
+The paired Wilcoxon test finds a significant DP/B\&B time difference after Holm correction ($n=345$, median paired times 2.96 ms for DP and 0.0583 ms for B\&B, adjusted $p=3.8\times10^{-18}$). This is evidence of a difference on the paired subset, not a universal dominance claim. Removing the greedy incumbent initialization is significantly faster in the paired comparison ($n=368$, median 0.0663 ms versus 0.0777 ms, adjusted $p=3.0\times10^{-15}$), indicating that the cost of computing the initial solution is not always repaid by pruning. Removing the Dantzig bound causes severe slowdowns on the subset where the ablation completes ($n=19$, median 828 ms versus 0.00289 ms, adjusted $p=3.8\times10^{-6}$). The DP tight-range optimization is also significant: full-range DP has median 16.6 ms versus 13.8 ms for the default implementation over 483 pairs (adjusted $p=2.0\times10^{-79}$). The ablation table reports family medians; missing entries indicate insufficient paired observations under the analysis script's minimum sample rule.
+
+\subsection{Bin packing}
+
+\paragraph{Solution quality relative to the reference.}
+FFD and BFD are strongest on the uniform and Weibull families in terms of mean excess above the reference lower bound. Their mean excess is 1.45\% on uniform $[100,400]$, 1.65\% on uniform $[200,700]$, 0.15\% on uniform $[20,100]$, 0.53\% on Weibull shape 1.5, and 0.61\% on Weibull shape 3.0. On the Falkenauer benchmark family, FF, BF, FFD, and BFD all have mean excess 8.04\%, while NF has 30.77\%.
+
+Triplets are the clearest difficult family for decreasing-order heuristics: FFD and BFD both average 12.72\% above the known optimum. In contrast, FF and BF average 10.10\% and 10.08\%, respectively. At the largest displayed triplet instance, \texttt{bp\_triplet\_n99999\_s3.txt}, the known optimum and both lower bounds are 33,333 bins. FF uses 36,594 bins (9.78\% excess), BF uses 36,596 (9.79\%), while FFD and BFD each use 37,513 (12.54\%). This demonstrates that sorting is not automatically beneficial for every structured family.
+
+\input{generated/bp_excess}
+\input{generated/bp_l2gain}
+\input{generated/bp_hit}
+\input{generated/bp_time}
+\input{generated/bp_wilcoxon}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/bp_scaling.pdf}
+\caption{Bin-packing running-time scaling across synthetic families.}
+\label{fig:bp_scaling}
+\end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=.82\linewidth]{figures/bp_profile.pdf}
+\caption{Solution-quality performance profile for the bin-packing heuristics, measured relative to the per-instance best heuristic.}
+\label{fig:bp_profile}
+\end{figure}
+
+\paragraph{Lower bounds and hit rates.}
+The generated \texttt{bp\_l2gain} table reports zero mean additional bins certified by $L_2$ over $L_1$ in every family. Thus, for these instances, the more involved bound did not improve on the volume bound. The hit-rate table must be read according to the reference definition: on triplets it is the known optimum, while on other families it is the maximum of the two lower bounds. For example, FFD/BFD reach the reference on 83\% of the Weibull shape-1.5 instances and 50\% of uniform $[20,100]$ instances, but on none of the triplet instances.
+
+\paragraph{Implementation and scaling.}
+The segment-tree FF implementation has fitted slopes around 1.13--1.14 across the synthetic families, while the naive scan has slopes around 1.76--1.92. At \texttt{bp\_triplet\_n99999\_s3.txt}, the segment-tree FF takes 11.89 ms and performs about 1.70 million counted operations; the naive scan takes 485.27 ms and performs about 1.83 billion counted operations. The naive implementation can nevertheless appear faster in aggregate medians when many small instances are included: the paired Wilcoxon table reports 0.0158 ms for the naive version versus 0.0304 ms for the segment-tree version over all 268 pairs. The scaling results and the large-instance case therefore provide the more relevant evidence about growth with $n$.
+
+The paired tests find no difference between FFD and BFD in bin count ($n=268$, adjusted $p=1$). Differences between FF and BF, and between decreasing-order and online variants, are statistically significant after Holm correction, although some aggregate medians are equal after rounding. Statistical significance should not be confused with a large practical effect.
+
+\section{Discussion}
+
+The knapsack results show that practical hardness is family-dependent. Density-ordered B\&B is extremely effective on subset-sum, uncorrelated, weakly correlated, and profit-ceiling instances among the cases it solves, but it does not complete as large a fraction of the full test set as DP. Similar-weight instances are especially challenging for the exact methods: for example, on \texttt{ks\_similar\_weights\_n5000\_h5\_s3.txt}, neither DP nor B\&B returns a completed result under the configured guards, while greedy-fill returns a feasible value of 1,762,955. Since no proven optimum is available for that instance in the summary, this value must not be described as an optimality ratio.
+
+A contrasting case is \texttt{ks\_uncorrelated\_n5000\_h5\_s3.txt}: B\&B completes in 0.945 ms and proves value 1,950,054, while DP does not complete under the recorded limits; greedy-fill returns 1,950,036, a ratio of 0.999991 to the proven reference. On \texttt{ks\_subset\_sum\_n5000\_h5\_s3.txt}, B\&B proves value 1,141,080 in 0.229 ms, DP does not complete, and greedy-fill happens to match the proven value. These examples illustrate why a single complexity label or average speedup cannot summarize performance across all structures.
+
+For bin packing, decreasing-order methods are strong on several broad random distributions, but the triplet construction is a counterexample to the assumption that sorting always helps. The lower bounds are useful for certification, but $L_2$ adds no strength over $L_1$ on the present test collection. The large-$n$ FF comparison also shows the importance of implementation: the segment tree has higher constant overhead on small inputs but avoids the near-quadratic growth of the naive scan.
+
+The fitted slopes should be interpreted cautiously. DP slopes are mostly near the expected quadratic trend under the tested capacity scaling, and greedy-fill slopes are near linearithmic growth. B\&B slopes vary substantially, from negative fitted values to 4.55, and are based on fewer points because only completed runs contribute. They are descriptive summaries of a small finite range, not estimates of a worst-case exponential exponent. Similarly, the observed bin-packing slopes do not establish asymptotic complexity.
+
+\section{Conclusion and Limitations}
+
+The experiments answer the research question as follows. For knapsack, neither DP nor B\&B dominates on every family: DP has a higher overall completion rate, while B\&B can be dramatically faster on the paired instances it solves, with especially large gains on similar-weight, subset-sum, uncorrelated, and weakly correlated cases. Strongly correlated and circle instances show that this advantage is not universal. Greedy-fill and the FPTAS achieve very high empirical quality on the instances with a proven reference, but only exact methods and certified CP-SAT runs establish optimality.
+
+For bin packing, FFD/BFD are highly competitive on the tested uniform and Weibull distributions, but they are not best on every family. In particular, FFD/BFD have 12.72\% mean excess on the triplet family, where the optimum is known, and online FF/BF perform better. The segment-tree implementation substantially improves FF scaling on large inputs, while $L_2$ does not strengthen $L_1$ on this test collection.
+
+Several limitations qualify these findings. All timing measurements come from one WSL2 machine and one compiler configuration. The timeout and memory guards affect completion rates and the subset of instances entering paired comparisons. The knapsack evaluation contains synthetic instances only; the real benchmark directory contains 160 Falkenauer bin-packing files. For non-triplet bin packing, the reported excess is measured above a lower bound and is not an optimality gap unless the heuristic reaches that bound. The OR-Tools version is absent from the recorded environment metadata. The supplied archive does include the generated instance manifest, which should be retained in the final reproducibility repository; the existing experiment outputs and figures should not be regenerated merely to complete the manuscript.
+\paragraph*{Author Contributions.}
+Alaa Salah Bakr contributed to the experimental benchmarking,
+statistical analysis, visualization of results, reproducibility
+workflow, and integration of the manuscript using LaTeX.
+Rana Hany Ali contributed to the implementation and testing
+of exact algorithms for the 0/1 Knapsack problem.
+Thuraya Samy contributed to the implementation and evaluation
+of greedy and approximation algorithms for the Knapsack problem,
+including the FPTAS.
+Zeinab Talaat Samaha contributed to the implementation and
+evaluation of Bin Packing algorithms and lower-bound methods.
+Shahd Atef Hendy contributed to benchmark instance generation,
+the preparation of public benchmark data, and the OR-Tools
+baseline comparisons.
+\paragraph*{Generative AI Declaration.}
+Generative AI was used to assist with manuscript drafting, language editing, and inspection and explanation of the project files and existing experimental outputs. The authors are responsible for checking the manuscript, verifying every reported result against the project artifacts, and approving the final submitted text. No new experimental results are attributed to generative AI.
+
+\bibliography{refs}
+\end{document}
